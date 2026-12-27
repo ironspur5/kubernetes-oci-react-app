@@ -1,12 +1,12 @@
 import React from 'react';
-import logo from './logo.svg';
+import logo from './kublogo.png';
 import './App.css';
 
 function App() {
   return (
     <div className="App">
       <header className="App-header">
-        <img src={require('./kublogo.png')}/>
+        <img src={logo}/>
         <p>
           Containerized React app deployed to Kubernetes cluster on Oracle Cloud.
         </p>
