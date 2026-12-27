@@ -1,17 +1,14 @@
-FROM node:10
+FROM node:24-bookworm-slim AS builder
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY index.html ./
+COPY src ./src
+COPY public ./public
+RUN npm run build && chmod -R a+rX build
 
-# Setting working directory. All the path will be relative to WORKDIR
-WORKDIR /usr/src/app
-
-# Installing dependencies
-COPY package*.json ./
-RUN npm install
-
-# Copying source files
-COPY . .
-
-# Building app
-RUN npm run build
-
-# Running the app
-CMD [ "npm", "start" ]
+FROM caddy:2-alpine
+COPY --from=builder /app/build /srv
+USER 65534:65534
+EXPOSE 3000
+CMD ["caddy", "file-server", "--root", "/srv", "--listen", ":3000"]
